@@ -1,6 +1,8 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import CheckboxGroup from './CheckboxGroup.svelte';
+  import CheckList from './CheckList.svelte';
+  import Grid from '../layout/Grid.svelte';
   import CodeInput from './CodeInput.svelte';
   import Composer from './Composer.svelte';
   import CopyButton from './CopyButton.svelte';
@@ -69,6 +71,26 @@
       }
     }, 40);
   }
+
+  // CheckList: roles with descriptions, and a tree of groups with member counts.
+  let roles = $state(['editor']);
+  let groups = $state(['design']);
+  const roleOptions = [
+    { value: 'admin', label: 'Admin', description: 'Everything, including people and settings' },
+    { value: 'editor', label: 'Editor', description: 'Edit data and dashboards' },
+    { value: 'viewer', label: 'Viewer', description: 'Read only' },
+  ];
+  const groupOptions = [
+    { value: 'product', label: 'Product', meta: '24 members' },
+    { value: 'design', label: 'Design', meta: '8 members', depth: 1 },
+    { value: 'research', label: 'Research', meta: '5 members', depth: 1 },
+    { value: 'field', label: 'Field studies', meta: '2 members', depth: 2 },
+    { value: 'engineering', label: 'Engineering', meta: '41 members' },
+    { value: 'platform', label: 'Platform', meta: '12 members', depth: 1 },
+    { value: 'mobile', label: 'Mobile', meta: '9 members', depth: 1 },
+    { value: 'sales', label: 'Sales', meta: '17 members' },
+    { value: 'partners', label: 'Partners', meta: '4 members', depth: 1 },
+  ];
 </script>
 
 <!-- A prompt box: the field and its send button share one glass box that glows while focused.
@@ -175,6 +197,35 @@
       <CheckboxGroup label="Allowed tools" options={toolOptions} bind:value={tools} mono />
     </Disclosure>
   </Card>
+</Story>
+
+<!-- Pick several of many: roles with their meaning (named by the label, described by the line
+     under it) beside a tree of groups. Type "field" in the filter: Field studies keeps Product
+     and Research above it. -->
+<Story name="CheckList" asChild>
+  <Grid columns={2} min="16rem">
+    <CheckList label="Roles" required options={roleOptions} bind:value={roles} />
+    <CheckList label="Groups" options={groupOptions} bind:value={groups} maxHeight="16rem" />
+  </Grid>
+</Story>
+
+<!-- Loading, nothing to choose from, and a validation error. -->
+<Story name="CheckList states" asChild>
+  <Grid columns={3} min="12rem">
+    <CheckList label="Groups" options={[]} loading loadingLabel="Loading groups…" />
+    <CheckList
+      label="Groups"
+      options={[]}
+      emptyMessage="No groups yet. Create one to sort people into it."
+    />
+    <CheckList
+      label="Roles"
+      required
+      options={roleOptions}
+      value={[]}
+      error="Choose at least one role"
+    />
+  </Grid>
 </Story>
 
 <!-- Type, paste "ABCD1234" into any box, Backspace goes back. Filled boxes tint in the accent. -->

@@ -12,7 +12,7 @@
   /**
    * CheckboxGroup molecule — an inline grid of checkboxes under a legend, with "Select all /
    * Clear" and a running "3 of 8 selected" count (e.g. which tools an assistant may use). For a
-   * dropdown use MultiSelect. Options sit in soft rows that light up on hover; the boxes are the
+   * dropdown use MultiSelect; for a long or nested list (a filter, a tree) use CheckList. Options sit in soft rows that light up on hover; the boxes are the
    * Checkbox atom, so a group and a lone checkbox look the same side by side.
    *
    *   <CheckboxGroup label="Notify me about" options={topics} bind:value={chosen} />

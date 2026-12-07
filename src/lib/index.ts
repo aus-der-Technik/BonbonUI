@@ -60,6 +60,7 @@ export { default as Autocomplete } from './patterns/molecules/Autocomplete.svelt
 export { default as Breadcrumbs } from './patterns/molecules/Breadcrumbs.svelte';
 export { default as ChartTooltip } from './patterns/molecules/ChartTooltip.svelte';
 export { default as CheckboxGroup } from './patterns/molecules/CheckboxGroup.svelte';
+export { default as CheckList } from './patterns/molecules/CheckList.svelte';
 export { default as ChoiceCard } from './patterns/molecules/ChoiceCard.svelte';
 export { default as CodeBlock } from './patterns/molecules/CodeBlock.svelte';
 export { default as CodeInput } from './patterns/molecules/CodeInput.svelte';
@@ -216,6 +217,7 @@ export type { MenuEntry, MenuTriggerProps } from './patterns/molecules/DropdownM
 export type { NavGroup, NavItem } from './patterns/organisms/SideNav.svelte';
 export type { ActivityEntry } from './patterns/organisms/ActivityLog.svelte';
 export type { CheckboxOption } from './patterns/molecules/CheckboxGroup.svelte';
+export type { CheckListOption } from './patterns/molecules/CheckList.svelte';
 export type { JobState } from './patterns/molecules/JobStatus.svelte';
 export type { VersionItem } from './patterns/molecules/VersionRail.svelte';
 export {

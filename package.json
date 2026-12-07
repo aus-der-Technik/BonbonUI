@@ -1,6 +1,6 @@
 {
   "name": "@bonbon-ui/core",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Svelte 5 + TypeScript component library (atomic design) for modern web applications.",
   "type": "module",
   "license": "UNLICENSED",
@@ -65,6 +65,7 @@
     "@storybook/addon-a11y": "^10.5.3",
     "@storybook/addon-docs": "^10.5.3",
     "@storybook/addon-svelte-csf": "^5.1.2",
+    "@storybook/svelte": "^10.5.3",
     "@storybook/svelte-vite": "^10.5.3",
     "@sveltejs/package": "^2.5.8",
     "@sveltejs/vite-plugin-svelte": "^7.2.0",
