@@ -6,6 +6,9 @@
    * chip, and arrows, Escape, Tab and outside clicks behave like every other menu.
    *
    *   <UserMenu email="jane.doe@example.com" name="Jane Doe" onsignout={signOut} />
+   *   <UserMenu email={me.email} name={me.name} src={me.photo} items={[
+   *     { label: 'Profile', icon: 'user', onselect: openProfile },
+   *   ]} onsignout={signOut} />
    */
   import type { Snippet } from 'svelte';
   import Avatar from '../atoms/Avatar.svelte';
@@ -18,6 +21,10 @@
     name?: string | undefined;
     /** The person's own colour for the avatar (as on their cursor and name tags); default the tint. */
     color?: PaletteColor | 'accent' | 'auto' | undefined;
+    /** Their photo on the avatar; the initials show while it is missing or broken. */
+    src?: string | undefined;
+    /** The person's own entries ("Profile", "Settings"), above Sign out. */
+    items?: MenuEntry[] | undefined;
     heading?: string;
     signOutLabel?: string;
     menuLabel?: string;
@@ -30,6 +37,8 @@
     email,
     name,
     color = 'accent',
+    src,
+    items = [],
     heading = 'Signed in as',
     signOutLabel = 'Sign out',
     menuLabel = 'Account',
@@ -37,15 +46,20 @@
     children,
   }: Props = $props();
 
-  const entries = $derived<MenuEntry[]>(
-    onsignout ? [{ label: signOutLabel, icon: 'sign-out', onselect: () => onsignout?.() }] : [],
-  );
+  const entries = $derived<MenuEntry[]>([
+    ...items,
+    // A line between the person's own entries and leaving.
+    ...(onsignout && items.length ? [{ separator: true } as const] : []),
+    ...(onsignout
+      ? [{ label: signOutLabel, icon: 'sign-out' as const, onselect: () => onsignout?.() }]
+      : []),
+  ]);
 </script>
 
 <DropdownMenu items={entries} label={menuLabel} {menuLabel} minWidth="16rem" {children}>
   {#snippet trigger(props)}
     <button type="button" class="chip" {...props} aria-label="{menuLabel}: {name ?? email}">
-      <Avatar name={name ?? email} {color} />
+      <Avatar name={name ?? email} {color} {src} />
       <span class="email">{name ?? email}</span>
       <Icon name="chevron-down" size={12} class="chev" />
     </button>
