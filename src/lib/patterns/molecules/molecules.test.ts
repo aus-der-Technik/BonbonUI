@@ -265,6 +265,48 @@ describe('Picker', () => {
 });
 
 describe('UserMenu', () => {
+  it("lists the person's own entries above Sign out, with a line between", async () => {
+    const onprofile = vi.fn();
+    const onsignout = vi.fn();
+    const host = render(UserMenu, {
+      email: 'jane.doe@example.com',
+      name: 'Jane Doe',
+      items: [{ label: 'Profile', icon: 'user', onselect: onprofile }],
+      onsignout,
+    });
+    click(host.querySelector('button'));
+    await tick();
+    const entries = [...host.querySelectorAll('[role="menuitem"]')].map((e) =>
+      e.textContent?.trim(),
+    );
+    expect(entries).toEqual(['Profile', 'Sign out']);
+    expect(host.querySelector('[role="menu"] [role="separator"]')).not.toBeNull();
+    click(host.querySelector('[role="menuitem"]'));
+    expect(onprofile).toHaveBeenCalledOnce();
+    expect(onsignout).not.toHaveBeenCalled();
+    expect(host.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it('puts the photo on the avatar', () => {
+    const host = render(UserMenu, {
+      email: 'jane.doe@example.com',
+      src: 'https://example.com/jane.jpg',
+    });
+    expect(host.querySelector('.chip img')?.getAttribute('src')).toBe(
+      'https://example.com/jane.jpg',
+    );
+  });
+
+  it('has no line without a Sign out', async () => {
+    const host = render(UserMenu, {
+      email: 'jane.doe@example.com',
+      items: [{ label: 'Profile', onselect: () => {} }],
+    });
+    click(host.querySelector('button'));
+    await tick();
+    expect(host.querySelector('[role="menu"] [role="separator"]')).toBeNull();
+  });
+
   it('opens a menu with the address and signs out', async () => {
     const onsignout = vi.fn();
     const host = render(UserMenu, { email: 'jane.doe@example.com', onsignout });

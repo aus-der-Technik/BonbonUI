@@ -27,6 +27,13 @@
     value: s.toLowerCase(),
     label: s,
   }));
+
+  // An inline picture, so the story needs no network.
+  const photo =
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#c9d6e8"/><circle cx="24" cy="19" r="9" fill="#7d8fa8"/><ellipse cx="24" cy="44" rx="16" ry="12" fill="#7d8fa8"/></svg>',
+    );
 </script>
 
 <script lang="ts">
@@ -64,6 +71,26 @@
     </GlassPill>
     <RefreshButton />
     <UserMenu email="jane.doe@example.com" name="Jane Doe" onsignout={() => {}} />
+  </Row>
+</Story>
+
+<!-- The account chip with the person's photo and their own entries above Sign out. -->
+<Story
+  name="UserMenu with photo and entries"
+  parameters={{ docs: { story: { height: '18rem' } } }}
+  asChild
+>
+  <Row gap="md" justify="end">
+    <UserMenu
+      email="jane.doe@example.com"
+      name="Jane Doe"
+      src={photo}
+      items={[
+        { label: 'Profile', icon: 'user', onselect: () => {} },
+        { label: 'Access token', icon: 'key', onselect: () => {} },
+      ]}
+      onsignout={() => {}}
+    />
   </Row>
 </Story>
 
