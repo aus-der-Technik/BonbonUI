@@ -427,6 +427,14 @@ export const catalogue: readonly CatalogueEntry[] = [
     'molecules-tools-input-output--checkbox-group',
   ),
   e(
+    'CheckList',
+    'Molecules',
+    'A scrolling list to pick several of many — a tree with guide lines, a filter that keeps parents, a count.',
+    ['form'],
+    'list',
+    'molecules-tools-input-output--check-list',
+  ),
+  e(
     'ChoiceCard',
     'Molecules',
     'A frosted tile to pick one of several things: a data set, a plan, a template.',

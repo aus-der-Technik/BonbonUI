@@ -77,6 +77,7 @@ const PROPS: Record<string, Props> = {
   AvatarStack: { people: [{ name: 'Ada Example' }] },
   NotificationCenter: { notifications: [{ id: '1', app: 'Mail', title: 'New message' }] },
   CheckboxGroup: { label: 'Tools', options: [{ value: 'a', label: 'A' }] },
+  CheckList: { label: 'Groups', options: [{ value: 'a', label: 'A' }] },
   VariantPicker: { label: 'Size', options: [{ value: 's', label: 'S' }] },
   Picker: { label: 'Data set', options: [{ value: 'a', title: 'A' }] },
   MultiSelect: {
