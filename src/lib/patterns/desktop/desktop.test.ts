@@ -1,4 +1,4 @@
-import { flushSync } from 'svelte';
+import { createRawSnippet, flushSync } from 'svelte';
 import { click, html, input, key, render, tick } from '../../test/render';
 import AppJar from './AppJar.svelte';
 import CommandPalette from './CommandPalette.svelte';
@@ -1187,6 +1187,38 @@ describe('TreeView', () => {
     key(readme, 'ArrowRight');
     key(readme, 'ArrowLeft');
     expect(document.activeElement).toBe(readme);
+  });
+  it('puts actions at the end of each row that neither select nor fold it', () => {
+    const onselect = vi.fn();
+    const trailing = createRawSnippet((node: () => { id: string }) => ({
+      render: () => `<button class="add" data-for="${node().id}">Add</button>`,
+    }));
+    const host = render(TreeView, { nodes, label: 'Files', onselect, trailing });
+    const add = q<HTMLButtonElement>(host, '[data-id="src"] > .row .add')!;
+    expect(add).not.toBeNull();
+    expect(q(host, '[data-id="readme"] > .row .add')).not.toBeNull();
+    // The row is named by its label and meta, not by its actions.
+    const app = q(host, '[data-id="src"]')!;
+    const names = (app.getAttribute('aria-labelledby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(names).toEqual(['src']);
+    click(add);
+    expect(onselect).not.toHaveBeenCalled();
+    expect(q(host, '[data-id="src"]')?.getAttribute('aria-expanded')).toBe('false');
+    // Only the row holding the tab stop (the first) lets Tab into its actions.
+    expect(add.tabIndex).toBe(0);
+    expect(q<HTMLButtonElement>(host, '[data-id="readme"] > .row .add')!.tabIndex).toBe(-1);
+    // Keys on an action are the action's, not the tree's.
+    add.focus();
+    key(add, 'Enter');
+    key(add, 'ArrowDown');
+    expect(onselect).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(add);
+    // Choosing another row moves the tab stop, and its actions with it.
+    click(q(host, '[data-id="readme"] > .row'));
+    expect(q<HTMLButtonElement>(host, '[data-id="readme"] > .row .add')!.tabIndex).toBe(0);
+    expect(add.tabIndex).toBe(-1);
   });
 });
 

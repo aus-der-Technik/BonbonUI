@@ -21,8 +21,13 @@
    * parent, Home / End jump, Enter or Space selects. A click on the arrow folds, a click on
    * the row selects.
    *
+   * `trailing(node)` puts actions at the end of a row ("Add a child", a menu): they show while
+   * the pointer is on the row, on the selected row and while the row has focus. Only the row
+   * that holds the tree's tab stop lets Tab into them, so the tree stays one stop per row.
+   *
    *   <TreeView nodes={files} bind:value bind:expanded label="Project files" />
    */
+  import type { Snippet } from 'svelte';
   import Icon from '../atoms/Icon.svelte';
   import { colorValue } from '../atoms/palette';
 
@@ -36,6 +41,9 @@
     ontoggle?: ((node: TreeNode, open: boolean) => void) | undefined;
     /** Accessible name of the tree. */
     label: string;
+    /** Actions at the end of a row, after `meta` (buttons, a menu). A click there neither
+     *  selects nor folds the row. */
+    trailing?: Snippet<[TreeNode]> | undefined;
   }
 
   let {
@@ -45,7 +53,11 @@
     onselect,
     ontoggle,
     label,
+    trailing,
   }: Props = $props();
+
+  // A row is named by its label and meta only, never by the actions at its end.
+  const uid = $props.id();
 
   interface Row {
     node: TreeNode;
@@ -91,7 +103,24 @@
     root.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus();
   }
 
+  // Row actions are tab stops only on the row that holds the tree's tab stop.
+  $effect(() => {
+    if (!trailing || !root) return;
+    void visible;
+    const current = tabId;
+    for (const box of root.querySelectorAll<HTMLElement>('.trailing')) {
+      const own = box.closest<HTMLElement>('[role="treeitem"]')?.dataset['id'] === current;
+      for (const el of box.querySelectorAll<HTMLElement>(
+        'button, a[href], input, select, textarea, [tabindex]',
+      )) {
+        el.tabIndex = own ? 0 : -1;
+      }
+    }
+  });
+
   function onkeydown(event: KeyboardEvent) {
+    // Keys in a row's actions belong to them (Enter presses the button, not the row).
+    if ((event.target as HTMLElement).closest('.trailing')) return;
     const id = (event.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]')?.dataset[
       'id'
     ];
@@ -147,6 +176,7 @@
       aria-selected={value === node.id}
       tabindex={tabId === node.id ? 0 : -1}
       data-id={node.id}
+      aria-labelledby="{uid}-{node.id}-label{node.meta ? ` ${uid}-${node.id}-meta` : ''}"
       onfocus={(e) => e.target === e.currentTarget && (focusId = node.id)}
     >
       <!-- Pointer convenience only; the keyboard works on the treeitem itself. -->
@@ -171,8 +201,19 @@
           <Icon name="chevron-right" size={12} />
         </span>
         <Icon name={node.icon ?? (hasKids ? 'folder' : 'file')} size={16} />
-        <span class="label">{node.label}</span>
-        {#if node.meta}<span class="meta">{node.meta}</span>{/if}
+        <span class="label" id="{uid}-{node.id}-label">{node.label}</span>
+        {#if node.meta}<span class="meta" id="{uid}-{node.id}-meta">{node.meta}</span>{/if}
+        {#if trailing}
+          <!-- A click here is the action's, not the row's. -->
+          <span
+            class="trailing"
+            role="presentation"
+            onclick={(e) => e.stopPropagation()}
+            ondblclick={(e) => e.stopPropagation()}
+          >
+            {@render trailing(node)}
+          </span>
+        {/if}
       </div>
       {#if open && node.children}
         <ul role="group">{@render branch(node.children, level + 1)}</ul>
@@ -257,6 +298,26 @@
     color: var(--text-3);
     font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
+  }
+  .trailing {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: var(--space-1);
+    visibility: hidden;
+  }
+  /* Shown where the hand or the focus is, and on the chosen row. */
+  .row:hover .trailing,
+  .row:focus-within .trailing,
+  li:focus > .row .trailing,
+  li[aria-selected='true'] > .row .trailing {
+    visibility: visible;
+  }
+  /* No hover on touch: always there. */
+  @media (hover: none) {
+    .trailing {
+      visibility: visible;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .twisty,
