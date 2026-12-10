@@ -138,3 +138,10 @@ describe('editor icons', () => {
     }
   });
 });
+
+describe('settings icons', () => {
+  it('has a cog wheel beside the settings dial', () => {
+    expect(icons.cog.paths.length).toBe(2);
+    expect(icons.settings.paths.length).toBeGreaterThan(0);
+  });
+});
